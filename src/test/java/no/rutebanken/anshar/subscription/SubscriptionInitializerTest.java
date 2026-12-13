@@ -278,6 +278,32 @@ public class SubscriptionInitializerTest extends SpringBootBaseTest {
         assertThrows(IllegalStateException.class, () -> initializer.isValid(subscriptionSetup));
     }
 
+    /*
+
+
+      KAFKA_PUBSUB
+
+     */
+
+    @Test
+    public void testKafkaPubsubIsValidWithoutUrlsAndHasNoRoutes() {
+        SubscriptionSetup subscriptionSetup = createValidSubscriptionSetup();
+        subscriptionSetup.setSubscriptionMode(SubscriptionSetup.SubscriptionMode.KAFKA_PUBSUB);
+        subscriptionSetup.setSubscriptionType(SiriDataType.ESTIMATED_TIMETABLE);
+        subscriptionSetup.setUrlMap(new HashMap<>());
+
+        assertTrue(initializer.isValid(subscriptionSetup));
+        assertTrue(initializer.getRouteBuilders(subscriptionSetup).isEmpty());
+    }
+
+    @Test
+    public void testKafkaPubsubIsRejectedForOtherTypesThanEt() {
+        SubscriptionSetup subscriptionSetup = createValidSubscriptionSetup();
+        subscriptionSetup.setSubscriptionMode(SubscriptionSetup.SubscriptionMode.KAFKA_PUBSUB);
+
+        assertThrows(IllegalArgumentException.class, () -> initializer.isValid(subscriptionSetup));
+    }
+
     private SubscriptionSetup createValidSubscriptionSetup() {
         SubscriptionSetup subscriptionSetup = createSubscriptionSetup(SubscriptionSetup.SubscriptionMode.REQUEST_RESPONSE, SubscriptionSetup.ServiceType.REST, "2.0");
         subscriptionSetup.setSubscriptionType(SiriDataType.SITUATION_EXCHANGE);

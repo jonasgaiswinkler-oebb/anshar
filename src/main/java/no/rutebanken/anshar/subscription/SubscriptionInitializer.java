@@ -233,6 +233,11 @@ public class SubscriptionInitializer implements CamelContextAware {
     List<RouteBuilder> getRouteBuilders(SubscriptionSetup subscriptionSetup) {
         List<RouteBuilder> routeBuilders = new ArrayList<>();
 
+        if (subscriptionSetup.getSubscriptionMode() == SubscriptionSetup.SubscriptionMode.KAFKA_PUBSUB) {
+            // Fed internally by a Kafka consumer - nothing to start or poll remotely
+            return routeBuilders;
+        }
+
         boolean isSubscription = subscriptionSetup.getSubscriptionMode() == SubscriptionSetup.SubscriptionMode.SUBSCRIBE;
         boolean isFetchedDelivery = subscriptionSetup.getSubscriptionMode() == SubscriptionSetup.SubscriptionMode.FETCHED_DELIVERY |
                                 subscriptionSetup.getSubscriptionMode() == SubscriptionSetup.SubscriptionMode.POLLING_FETCHED_DELIVERY;
@@ -304,6 +309,12 @@ public class SubscriptionInitializer implements CamelContextAware {
 
         Preconditions.checkNotNull(s.getHeartbeatInterval(), "HeartbeatInterval is not set");
         Preconditions.checkState(s.getHeartbeatInterval().toMillis() > 0, "HeartbeatInterval must be > 0");
+
+        if (s.getSubscriptionMode() == SubscriptionSetup.SubscriptionMode.KAFKA_PUBSUB) {
+            Preconditions.checkArgument(SiriDataType.ESTIMATED_TIMETABLE.equals(s.getSubscriptionType()),
+                    "KAFKA_PUBSUB is only supported for ESTIMATED_TIMETABLE. " + s);
+            return true;
+        }
 
         Preconditions.checkNotNull(s.getUrlMap(), "UrlMap is not set");
         Map<RequestType, String> urlMap = s.getUrlMap();

@@ -1,0 +1,22 @@
+anshar:
+  subscriptions:
+    # Internal subscription fed by the Zugfahrt Kafka consumer (anshar.oebb.zugfahrt.*).
+    # KAFKA_PUBSUB starts no remote subscription or polling; subscriptionId must match
+    # anshar.oebb.zugfahrt.subscriptionId.
+    -
+      internalId: 1000
+      vendor: oebbZugfahrtEt
+      name: OEBB - Zugfahrt ET (Kafka)
+      datasetId: at:obb
+      serviceType: REST
+      subscriptionType: ESTIMATED_TIMETABLE
+      subscriptionMode: KAFKA_PUBSUB
+      heartbeatIntervalSeconds: 60
+      operatorNamespace: http://www.siri.org.uk/siri
+      urlMap: {}
+      version: 2.0
+      contentType: text/xml;charset=UTF-8
+      subscriptionId: oebb-zugfahrt-et
+      requestorRef: anshar-oebb
+      durationOfSubscriptionHours: 87600
+      active: true

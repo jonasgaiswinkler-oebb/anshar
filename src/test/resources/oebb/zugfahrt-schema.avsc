@@ -1,0 +1,1195 @@
+{
+  "type": "record",
+  "name": "record",
+  "namespace": "org.apache.flink.avro.generated",
+  "fields": [
+    {
+      "name": "RecordedAtTime",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "LineRef",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "DirectionRef",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "FramedVehicleJourneyRef",
+      "type": [
+        "null",
+        {
+          "type": "record",
+          "name": "record_FramedVehicleJourneyRef",
+          "fields": [
+            {
+              "name": "DataFrameRef",
+              "type": [
+                "null",
+                "string"
+              ],
+              "default": null
+            },
+            {
+              "name": "DatedVehicleJourneyRef",
+              "type": [
+                "null",
+                "string"
+              ],
+              "default": null
+            }
+          ]
+        }
+      ],
+      "default": null
+    },
+    {
+      "name": "ExtraJourney",
+      "type": [
+        "null",
+        "boolean"
+      ],
+      "default": null
+    },
+    {
+      "name": "Cancellation",
+      "type": [
+        "null",
+        "boolean"
+      ],
+      "default": null
+    },
+    {
+      "name": "VehicleMode",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "OriginRef",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "OriginName",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "DestinationRef",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "DestinationName",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "OperatorRef",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "ProductCategoryRef",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "Monitored",
+      "type": [
+        "null",
+        "boolean"
+      ],
+      "default": null
+    },
+    {
+      "name": "DataSource",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "Delay",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "TrainNumbers",
+      "type": [
+        "null",
+        {
+          "type": "record",
+          "name": "record_TrainNumbers",
+          "fields": [
+            {
+              "name": "TrainNumberRef",
+              "type": [
+                "null",
+                {
+                  "type": "array",
+                  "items": [
+                    "null",
+                    "string"
+                  ]
+                }
+              ],
+              "default": null
+            }
+          ]
+        }
+      ],
+      "default": null
+    },
+    {
+      "name": "JourneyParts",
+      "type": [
+        "null",
+        {
+          "type": "record",
+          "name": "record_JourneyParts",
+          "fields": [
+            {
+              "name": "JourneyPartInfo",
+              "type": [
+                "null",
+                {
+                  "type": "array",
+                  "items": [
+                    "null",
+                    {
+                      "type": "record",
+                      "name": "record_JourneyParts_JourneyPartInfo",
+                      "fields": [
+                        {
+                          "name": "JourneyPartRef",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "OperatorRef",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "FromStopPointRef",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ToStopPointRef",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "StartTime",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "EndTime",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "default": null
+            }
+          ]
+        }
+      ],
+      "default": null
+    },
+    {
+      "name": "RecordedCalls",
+      "type": [
+        "null",
+        {
+          "type": "record",
+          "name": "record_RecordedCalls",
+          "fields": [
+            {
+              "name": "RecordedCall",
+              "type": [
+                "null",
+                {
+                  "type": "array",
+                  "items": [
+                    "null",
+                    {
+                      "type": "record",
+                      "name": "record_RecordedCalls_RecordedCall",
+                      "fields": [
+                        {
+                          "name": "StopPointRef",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "StopPointName",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ExtraCall",
+                          "type": [
+                            "null",
+                            "boolean"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "Cancellation",
+                          "type": [
+                            "null",
+                            "boolean"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "RequestStop",
+                          "type": [
+                            "null",
+                            "boolean"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "CallNote",
+                          "type": [
+                            "null",
+                            {
+                              "type": "array",
+                              "items": [
+                                "null",
+                                {
+                                  "type": "record",
+                                  "name": "record_RecordedCalls_RecordedCall_CallNote",
+                                  "fields": [
+                                    {
+                                      "name": "lang",
+                                      "type": [
+                                        "null",
+                                        "string"
+                                      ],
+                                      "default": null
+                                    },
+                                    {
+                                      "name": "value",
+                                      "type": [
+                                        "null",
+                                        "string"
+                                      ],
+                                      "default": null
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "AimedArrivalTime",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ExpectedArrivalTime",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ActualArrivalTime",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ArrivalPredictionUnknown",
+                          "type": [
+                            "null",
+                            "boolean"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ArrivalStatus",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ArrivalPlatformName",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ArrivalBoardingActivity",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ArrivalStopAssignment",
+                          "type": [
+                            "null",
+                            {
+                              "type": "record",
+                              "name": "record_RecordedCalls_RecordedCall_ArrivalStopAssignment",
+                              "fields": [
+                                {
+                                  "name": "AimedQuayRef",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "AimedQuayName",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ExpectedQuayRef",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ExpectedQuayName",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ActualQuayRef",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ActualQuayName",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                }
+                              ]
+                            }
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "AimedDepartureTime",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ExpectedDepartureTime",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "DeparturePlatformName",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ActualDepartureTime",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "DeparturePredictionUnknown",
+                          "type": [
+                            "null",
+                            "boolean"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "DepartureStatus",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "DepartureBoardingActivity",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "DepartureStopAssignment",
+                          "type": [
+                            "null",
+                            {
+                              "type": "record",
+                              "name": "record_RecordedCalls_RecordedCall_DepartureStopAssignment",
+                              "fields": [
+                                {
+                                  "name": "AimedQuayRef",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "AimedQuayName",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ExpectedQuayRef",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ExpectedQuayName",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ActualQuayRef",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ActualQuayName",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                }
+                              ]
+                            }
+                          ],
+                          "default": null
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "default": null
+            }
+          ]
+        }
+      ],
+      "default": null
+    },
+    {
+      "name": "EstimatedCalls",
+      "type": [
+        "null",
+        {
+          "type": "record",
+          "name": "record_EstimatedCalls",
+          "fields": [
+            {
+              "name": "EstimatedCall",
+              "type": [
+                "null",
+                {
+                  "type": "array",
+                  "items": [
+                    "null",
+                    {
+                      "type": "record",
+                      "name": "record_EstimatedCalls_EstimatedCall",
+                      "fields": [
+                        {
+                          "name": "StopPointRef",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "StopPointName",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ExtraCall",
+                          "type": [
+                            "null",
+                            "boolean"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "Cancellation",
+                          "type": [
+                            "null",
+                            "boolean"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "RequestStop",
+                          "type": [
+                            "null",
+                            "boolean"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "CallNote",
+                          "type": [
+                            "null",
+                            {
+                              "type": "array",
+                              "items": [
+                                "null",
+                                {
+                                  "type": "record",
+                                  "name": "record_EstimatedCalls_EstimatedCall_CallNote",
+                                  "fields": [
+                                    {
+                                      "name": "lang",
+                                      "type": [
+                                        "null",
+                                        "string"
+                                      ],
+                                      "default": null
+                                    },
+                                    {
+                                      "name": "value",
+                                      "type": [
+                                        "null",
+                                        "string"
+                                      ],
+                                      "default": null
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "AimedArrivalTime",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ExpectedArrivalTime",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ActualArrivalTime",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ArrivalPredictionUnknown",
+                          "type": [
+                            "null",
+                            "boolean"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ArrivalStatus",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ArrivalPlatformName",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ArrivalBoardingActivity",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ArrivalStopAssignment",
+                          "type": [
+                            "null",
+                            {
+                              "type": "record",
+                              "name": "record_EstimatedCalls_EstimatedCall_ArrivalStopAssignment",
+                              "fields": [
+                                {
+                                  "name": "AimedQuayRef",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "AimedQuayName",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ExpectedQuayRef",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ExpectedQuayName",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ActualQuayRef",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ActualQuayName",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                }
+                              ]
+                            }
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "AimedDepartureTime",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ExpectedDepartureTime",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "ActualDepartureTime",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "DeparturePredictionUnknown",
+                          "type": [
+                            "null",
+                            "boolean"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "DepartureStatus",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "DeparturePlatformName",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "DepartureBoardingActivity",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "DepartureStopAssignment",
+                          "type": [
+                            "null",
+                            {
+                              "type": "record",
+                              "name": "record_EstimatedCalls_EstimatedCall_DepartureStopAssignment",
+                              "fields": [
+                                {
+                                  "name": "AimedQuayRef",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "AimedQuayName",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ExpectedQuayRef",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ExpectedQuayName",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ActualQuayRef",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "ActualQuayName",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                }
+                              ]
+                            }
+                          ],
+                          "default": null
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "default": null
+            }
+          ]
+        }
+      ],
+      "default": null
+    },
+    {
+      "name": "IsCompleteStopSequence",
+      "type": [
+        "null",
+        "boolean"
+      ],
+      "default": null
+    },
+    {
+      "name": "JourneyRelations",
+      "type": [
+        "null",
+        {
+          "type": "record",
+          "name": "record_JourneyRelations",
+          "fields": [
+            {
+              "name": "JourneyRelation",
+              "type": [
+                "null",
+                {
+                  "type": "array",
+                  "items": [
+                    "null",
+                    {
+                      "type": "record",
+                      "name": "record_JourneyRelations_JourneyRelation",
+                      "fields": [
+                        {
+                          "name": "JourneyRelationType",
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "CallInfo",
+                          "type": [
+                            "null",
+                            {
+                              "type": "record",
+                              "name": "record_JourneyRelations_JourneyRelation_CallInfo",
+                              "fields": [
+                                {
+                                  "name": "StopPointRef",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "AimedDepartureTime",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                },
+                                {
+                                  "name": "AimedArrivalTime",
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ],
+                                  "default": null
+                                }
+                              ]
+                            }
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "JourneyParts",
+                          "type": [
+                            "null",
+                            {
+                              "type": "record",
+                              "name": "record_JourneyRelations_JourneyRelation_JourneyParts",
+                              "fields": [
+                                {
+                                  "name": "JourneyPartInfo",
+                                  "type": [
+                                    "null",
+                                    {
+                                      "type": "array",
+                                      "items": [
+                                        "null",
+                                        {
+                                          "type": "record",
+                                          "name": "record_JourneyRelations_JourneyRelation_JourneyParts_JourneyPartInfo",
+                                          "fields": [
+                                            {
+                                              "name": "FromStopPointRef",
+                                              "type": [
+                                                "null",
+                                                "string"
+                                              ],
+                                              "default": null
+                                            },
+                                            {
+                                              "name": "ToStopPointRef",
+                                              "type": [
+                                                "null",
+                                                "string"
+                                              ],
+                                              "default": null
+                                            },
+                                            {
+                                              "name": "StartTime",
+                                              "type": [
+                                                "null",
+                                                "string"
+                                              ],
+                                              "default": null
+                                            },
+                                            {
+                                              "name": "EndTime",
+                                              "type": [
+                                                "null",
+                                                "string"
+                                              ],
+                                              "default": null
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "default": null
+                                }
+                              ]
+                            }
+                          ],
+                          "default": null
+                        },
+                        {
+                          "name": "RelatedJourney",
+                          "type": [
+                            "null",
+                            {
+                              "type": "array",
+                              "items": [
+                                "null",
+                                {
+                                  "type": "record",
+                                  "name": "record_JourneyRelations_JourneyRelation_RelatedJourney",
+                                  "fields": [
+                                    {
+                                      "name": "FramedVehicleJourneyRef",
+                                      "type": [
+                                        "null",
+                                        {
+                                          "type": "record",
+                                          "name": "record_JourneyRelations_JourneyRelation_RelatedJourney_FramedVehicleJourneyRef",
+                                          "fields": [
+                                            {
+                                              "name": "DataFrameRef",
+                                              "type": [
+                                                "null",
+                                                "string"
+                                              ],
+                                              "default": null
+                                            },
+                                            {
+                                              "name": "DatedVehicleJourneyRef",
+                                              "type": [
+                                                "null",
+                                                "string"
+                                              ],
+                                              "default": null
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "default": null
+                                    },
+                                    {
+                                      "name": "LineRef",
+                                      "type": [
+                                        "null",
+                                        "string"
+                                      ],
+                                      "default": null
+                                    },
+                                    {
+                                      "name": "TrainNumberRef",
+                                      "type": [
+                                        "null",
+                                        "string"
+                                      ],
+                                      "default": null
+                                    },
+                                    {
+                                      "name": "CallInfo",
+                                      "type": [
+                                        "null",
+                                        {
+                                          "type": "record",
+                                          "name": "record_JourneyRelations_JourneyRelation_RelatedJourney_CallInfo",
+                                          "fields": [
+                                            {
+                                              "name": "StopPointRef",
+                                              "type": [
+                                                "null",
+                                                "string"
+                                              ],
+                                              "default": null
+                                            },
+                                            {
+                                              "name": "AimedDepartureTime",
+                                              "type": [
+                                                "null",
+                                                "string"
+                                              ],
+                                              "default": null
+                                            },
+                                            {
+                                              "name": "AimedArrivalTime",
+                                              "type": [
+                                                "null",
+                                                "string"
+                                              ],
+                                              "default": null
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "default": null
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "default": null
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "default": null
+            }
+          ]
+        }
+      ],
+      "default": null
+    }
+  ]
+}
