@@ -222,9 +222,20 @@
         </dependency>
 
         <dependency>
-            <groupId>org.entur</groupId>
+            <groupId>com.github.jonasgaiswinkler-oebb</groupId>
             <artifactId>siri-avro-mapper</artifactId>
-            <version>4.0.3</version>
+            <version>15d7bc8</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.entur</groupId>
+                    <artifactId>siri-avro-model</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.github.jonasgaiswinkler-oebb</groupId>
+            <artifactId>siri-avro-model</artifactId>
+            <version>f08eb2c789</version>
         </dependency>
         <dependency>
             <groupId>org.apache.avro</groupId>
@@ -476,6 +487,10 @@
             <id>confluent</id>
             <name>Confluent Maven repo</name>
             <url>https://packages.confluent.io/maven/</url>
+        </repository>
+        <repository>
+            <id>jitpack.io</id>
+            <url>https://jitpack.io</url>
         </repository>
     </repositories>
 </project>
