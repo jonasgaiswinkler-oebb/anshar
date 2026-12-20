@@ -27,6 +27,7 @@ import com.hazelcast.query.Predicate;
 import com.hazelcast.query.Predicates;
 import jakarta.annotation.PreDestroy;
 import jakarta.xml.bind.DatatypeConverter;
+import no.rutebanken.anshar.config.AnsharConfiguration;
 import no.rutebanken.anshar.metrics.PrometheusMetricsService;
 import no.rutebanken.anshar.routes.siri.transformer.ApplicationContextHolder;
 import no.rutebanken.anshar.subscription.SiriDataType;
@@ -135,6 +136,9 @@ abstract class SiriRepository<T> {
     @Autowired
     protected RequestorRefRepository requestorRefRepository;
 
+    @Autowired
+    protected AnsharConfiguration configuration;
+
     Map<SiriObjectStorageKey, T> cache = Maps.newConcurrentMap();
 
     private volatile boolean cacheEnabled = false;
@@ -143,6 +147,13 @@ abstract class SiriRepository<T> {
     private volatile Map<String, Integer> datasetSizeSnapshot;
     private volatile long datasetSizeSnapshotTime;
     private java.util.function.Predicate<T> includeInCachePredicate;
+
+    /**
+     * @return true if a local copy of the data is kept in {@link #cache}
+     */
+    boolean isCacheEnabled() {
+        return cacheEnabled;
+    }
 
     protected SiriRepository (SiriDataType siriDataType) {
         this.SIRI_DATA_TYPE = siriDataType;
@@ -374,10 +385,6 @@ abstract class SiriRepository<T> {
     ) {
         return getAllCachedUpdates(requestorId, datasetId, null, clientTrackingName, null);
     }
-    /**
-     * How long changes are tracked for requestors of cached data
-     */
-    private static final int CACHED_UPDATES_TRACKING_MINUTES = 2;
 
     public Collection<T> getAllCachedUpdates(
             String requestorId, String datasetId, String lineRef, String clientTrackingName, Integer maxSize
@@ -394,8 +401,22 @@ abstract class SiriRepository<T> {
     public CachedUpdates<T> getCachedUpdates(
             String requestorId, String datasetId, String lineRef, String clientTrackingName, Integer maxSize
     ) {
+        return getCachedUpdates(requestorId, datasetId, lineRef, clientTrackingName, maxSize, false);
+    }
+
+    /**
+     * As {@link #getCachedUpdates(String, String, String, String, Integer)}
+     *
+     * @param readTrackedFromMainMap see {@link CachedUpdatesRequest#readTrackedFromMainMap()}. Objects returned to a
+     *                               requestor are then copies, while objects returned without a requestorId are
+     *                               still the shared cached instances - see {@link CachedUpdates#shared()}.
+     */
+    public CachedUpdates<T> getCachedUpdates(
+            String requestorId, String datasetId, String lineRef, String clientTrackingName, Integer maxSize,
+            boolean readTrackedFromMainMap
+    ) {
         return getCachedUpdates(new CachedUpdatesRequest(requestorId, datasetId, null, lineRef, clientTrackingName,
-            maxSize, CACHED_UPDATES_TRACKING_MINUTES, false));
+            maxSize, readTrackedFromMainMap));
     }
 
     /**
@@ -411,7 +432,7 @@ abstract class SiriRepository<T> {
                 .limit(limit)
                 .map(Map.Entry::getValue)
                 .collect(Collectors.toList());
-            return new CachedUpdates<>(updates, snapshot.size() > updates.size());
+            return new CachedUpdates<>(updates, snapshot.size() > updates.size(), cacheEnabled);
         }
 
         requestorRefRepository.touchRequestorRef(requestorId,
@@ -427,7 +448,7 @@ abstract class SiriRepository<T> {
             }
             return getFirstRequestSnapshot(request, limit);
         } finally {
-            refreshTracking(requestorId, request.trackingPeriodMinutes(), TimeUnit.MINUTES);
+            refreshTracking(requestorId, configuration.getTrackingPeriodMinutes(), TimeUnit.MINUTES);
         }
     }
 
@@ -451,14 +472,18 @@ abstract class SiriRepository<T> {
         // Changes not matching the request are dropped, matching changes held back are kept for the next request
         final Set<SiriObjectStorageKey> claimed = claimChanges(request.requestorId(), selected, notMatching);
 
-        return new CachedUpdates<>(getValues(claimed, request.readTrackedFromMainMap()), matching.size() > selected.size());
+        final boolean fromMainMap = request.readTrackedFromMainMap() || !cacheEnabled;
+        final List<T> updates = fromMainMap ?
+            getValuesFromMainMapForRequestor(request.requestorId(), claimed) :
+            getValues(claimed, false);
+        return new CachedUpdates<>(updates, matching.size() > selected.size(), !fromMainMap);
     }
 
     /**
      * First request from this requestor - starts tracking changes, and returns current data
      */
     private CachedUpdates<T> getFirstRequestSnapshot(CachedUpdatesRequest request, int limit) {
-        startTracking(request.requestorId(), request.trackingPeriodMinutes(), TimeUnit.MINUTES);
+        startTracking(request.requestorId(), configuration.getTrackingPeriodMinutes(), TimeUnit.MINUTES);
 
         final List<Map.Entry<SiriObjectStorageKey, T>> snapshot = getCachedSnapshot(request);
         final List<T> updates = new ArrayList<>();
@@ -473,9 +498,34 @@ abstract class SiriRepository<T> {
         }
         takeChanges(request.requestorId(), new PendingChanges(snapshotKeys, true), selected);
 
+        if (!cacheEnabled || !request.readTrackedFromMainMap()) {
+            // Without the local cache, the snapshot is already read from the main map
+            return new CachedUpdates<>(updates, snapshotKeys.size() > selected.size(), cacheEnabled);
+        }
         // A version newer than the cached one may have been committed before tracking started
-        final Collection<T> values = request.readTrackedFromMainMap() ? getValues(selected, true) : updates;
-        return new CachedUpdates<>(values, snapshotKeys.size() > selected.size());
+        return new CachedUpdates<>(getValuesFromMainMapForRequestor(request.requestorId(), selected),
+            snapshotKeys.size() > selected.size(), false);
+    }
+
+    /**
+     * Reads objects already taken from the requestor's change set. They are read after they are taken, so a change
+     * committed in between is not lost, which means a failed read must give them back to the requestor.
+     *
+     * @param keys keys no longer pending for the requestor
+     */
+    private List<T> getValuesFromMainMapForRequestor(String requestorId, Set<SiriObjectStorageKey> keys) {
+        try {
+            return getValues(keys, true);
+        } catch (RuntimeException e) {
+            try {
+                changesMap.executeOnKey(requestorId, new AppendChangesToSetEntryProcessor(new HashSet<>(keys)));
+            } catch (RuntimeException restoreFailure) {
+                e.addSuppressed(restoreFailure);
+                logger.warn("Failed to give {} changes back to requestor {} after a failed read - they are lost",
+                    keys.size(), requestorId, restoreFailure);
+            }
+            throw e;
+        }
     }
 
     /**
