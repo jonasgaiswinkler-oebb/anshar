@@ -27,6 +27,7 @@ import static no.rutebanken.anshar.routes.HttpParameter.INTERNAL_SIRI_DATA_TYPE;
 
 public class KafkaPubSubRouteBuilder extends KafkaConfig {
 
+    private static final String BYTE_ARRAY_DESERIALIZER = "org.apache.kafka.common.serialization.ByteArrayDeserializer";
     private static final String AVRO_DESERIALIZER = "io.confluent.kafka.serializers.KafkaAvroDeserializer";
     private static final String STARTUP_MODE_PROPERTY = "anshar.kafka.pubsub.startup-mode";
 
@@ -57,7 +58,8 @@ public class KafkaPubSubRouteBuilder extends KafkaConfig {
     public void configure() {
         String topic = subscription.getUrlMap().get(RequestType.SUBSCRIBE);
         boolean resume = startupMode == StartupMode.RESUME;
-        String endpoint = "kafka:" + createConsumerConfig(topic, groupId, AVRO_DESERIALIZER)
+        String endpoint = "kafka:" + createConsumerConfig(
+                topic, groupId, BYTE_ARRAY_DESERIALIZER, AVRO_DESERIALIZER)
                 + "&autoCommitEnable=false"
                 + switch (startupMode) {
                     case EARLIEST -> "&seekTo=BEGINNING";

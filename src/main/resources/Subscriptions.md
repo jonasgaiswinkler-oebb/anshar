@@ -48,8 +48,9 @@ URLs without a scheme are prefixed with `http://`. The legacy `https4://` scheme
 
 `KAFKA_PUBSUB` starts a Kafka consumer for that subscription. Set `urlMap.SUBSCRIBE` to the Kafka topic
 name (not a URL). ET, VM, and SX Avro records are converted to SIRI XML and passed through the normal
-incoming-data pipeline. Facility Monitoring is not supported because the Entur SIRI Avro model does not
-currently include an FM record.
+incoming-data pipeline. Kafka keys are read as raw bytes and ignored; the SIRI data comes from the
+Avro value. Facility Monitoring is not supported because the Entur SIRI Avro model does not currently
+include an FM record.
 
 The Kafka group ID is configured once with `anshar.kafka.pubsub.group-id` (default `anshar`). Set
 `anshar.kafka.pubsub.startup-mode` (environment variable `ANSHAR_KAFKA_PUBSUB_STARTUPMODE`) to:

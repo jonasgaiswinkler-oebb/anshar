@@ -80,10 +80,15 @@ class KafkaPubSubRouteBuilderTest {
 
     private void assertSeekWithoutCommit(MockEnvironment environment, SeekPolicy seekPolicy) throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
-            var configuration = addRoute(context, environment).getConfiguration();
+            KafkaEndpoint endpoint = addRoute(context, environment);
+            var configuration = endpoint.getConfiguration();
             assertEquals(seekPolicy, configuration.getSeekTo());
             assertFalse(configuration.isAutoCommitEnable());
             assertFalse(configuration.isAllowManualCommit());
+            assertTrue(endpoint.getEndpointUri().contains(
+                    "keyDeserializer=org.apache.kafka.common.serialization.ByteArrayDeserializer"));
+            assertTrue(endpoint.getEndpointUri().contains(
+                    "valueDeserializer=io.confluent.kafka.serializers.KafkaAvroDeserializer"));
         }
     }
 

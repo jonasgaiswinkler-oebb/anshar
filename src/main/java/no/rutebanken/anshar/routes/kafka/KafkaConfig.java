@@ -68,8 +68,23 @@ public abstract class KafkaConfig extends RouteBuilder {
     }
 
     protected String createConsumerConfig(String topicName, String groupId, String valueDeserializer) {
+        return createConsumerConfig(
+                topicName,
+                groupId,
+                "org.apache.kafka.common.serialization.StringDeserializer",
+                valueDeserializer
+        );
+    }
+
+    protected String createConsumerConfig(
+            String topicName,
+            String groupId,
+            String keyDeserializer,
+            String valueDeserializer
+    ) {
         String config = topicName;
         config += "?brokers=" + brokers;
+        config += "&keyDeserializer=" + keyDeserializer;
         config += "&valueDeserializer=" + valueDeserializer;
         config += "&clientId=" + clientId;
         config += "&groupId=" + groupId;
