@@ -27,6 +27,7 @@ import no.rutebanken.anshar.routes.siri.Siri20ToSiriWS14RequestResponse;
 import no.rutebanken.anshar.routes.siri.Siri20ToSiriWS14Subscription;
 import no.rutebanken.anshar.routes.siri.Siri20ToSiriWS20RequestResponse;
 import no.rutebanken.anshar.routes.siri.Siri20ToSiriWS20Subscription;
+import no.rutebanken.anshar.routes.kafka.KafkaPubSubRouteBuilder;
 import no.rutebanken.anshar.routes.siri.adapters.MappingAdapterRegistry;
 import no.rutebanken.anshar.routes.siri.handlers.SiriHandler;
 import no.rutebanken.anshar.subscription.helpers.RequestType;
@@ -37,6 +38,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalTime;
@@ -75,6 +77,9 @@ public class SubscriptionInitializer implements CamelContextAware {
 
     @Autowired
     private SiriXmlValidator siriXmlValidator;
+
+    @Autowired
+    private Environment environment;
 
     @Value("${anshar.reduced.logging.override.names}")
     List<String> reducedLoggingOverrideNames = new ArrayList<>();
@@ -233,6 +238,11 @@ public class SubscriptionInitializer implements CamelContextAware {
     List<RouteBuilder> getRouteBuilders(SubscriptionSetup subscriptionSetup) {
         List<RouteBuilder> routeBuilders = new ArrayList<>();
 
+        if (subscriptionSetup.getSubscriptionMode() == SubscriptionSetup.SubscriptionMode.KAFKA_PUBSUB) {
+            routeBuilders.add(new KafkaPubSubRouteBuilder(subscriptionSetup, environment));
+            return routeBuilders;
+        }
+
         boolean isSubscription = subscriptionSetup.getSubscriptionMode() == SubscriptionSetup.SubscriptionMode.SUBSCRIBE;
         boolean isFetchedDelivery = subscriptionSetup.getSubscriptionMode() == SubscriptionSetup.SubscriptionMode.FETCHED_DELIVERY |
                                 subscriptionSetup.getSubscriptionMode() == SubscriptionSetup.SubscriptionMode.POLLING_FETCHED_DELIVERY;
@@ -304,6 +314,23 @@ public class SubscriptionInitializer implements CamelContextAware {
 
         Preconditions.checkNotNull(s.getHeartbeatInterval(), "HeartbeatInterval is not set");
         Preconditions.checkState(s.getHeartbeatInterval().toMillis() > 0, "HeartbeatInterval must be > 0");
+
+        if (s.getSubscriptionMode() == SubscriptionSetup.SubscriptionMode.KAFKA_PUBSUB) {
+            Preconditions.checkArgument(
+                    s.getSubscriptionType() == SiriDataType.ESTIMATED_TIMETABLE ||
+                            s.getSubscriptionType() == SiriDataType.VEHICLE_MONITORING ||
+                            s.getSubscriptionType() == SiriDataType.SITUATION_EXCHANGE,
+                    "KAFKA_PUBSUB supports ET, VM, or SX SIRI records only. " + s
+            );
+            Preconditions.checkNotNull(s.getUrlMap(), "UrlMap is not set");
+            Preconditions.checkArgument(
+                    s.getUrlMap().get(RequestType.SUBSCRIBE) != null &&
+                            !s.getUrlMap().get(RequestType.SUBSCRIBE).isBlank(),
+                    "SUBSCRIBE-url must contain the Kafka topic. " + s
+            );
+            checkRestartTime(s);
+            return true;
+        }
 
         Preconditions.checkNotNull(s.getUrlMap(), "UrlMap is not set");
         Map<RequestType, String> urlMap = s.getUrlMap();

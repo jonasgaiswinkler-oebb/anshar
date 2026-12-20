@@ -16,6 +16,15 @@ The app will start with subscriptions defined in `resources/subscription-example
 
 When the app has started, an admin-gui will be available at http://localhost:8012/anshar/stats 
 
+## Kafka-fed SIRI Avro subscriptions
+
+To consume ET, VM, or SX Avro records, configure a `KAFKA_PUBSUB` subscription and set
+`urlMap.SUBSCRIBE` to its Kafka topic name. The consumer uses the existing `anshar.kafka.*` broker/SASL
+settings and `camel.component.kafka.schema-registry-u-r-l`; `anshar.kafka.pubsub.group-id` selects the
+consumer group (default `anshar`). Set `anshar.kafka.pubsub.startup-mode` to `EARLIEST` (default),
+`LATEST`, or `RESUME`. See [Subscriptions.md](src/main/resources/Subscriptions.md#kafka-fed-subscriptions)
+for offset behavior and a subscription example.
+
 # Using the container image
 
 An image is build on every push to Entur's master branch.

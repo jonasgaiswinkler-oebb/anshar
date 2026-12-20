@@ -201,7 +201,9 @@ public class SubscriptionSetup implements Serializable {
     }
 
     public Map<RequestType, String> getUrlMap() {
-        ensureHttpPrefixes(urlMap);
+        if (subscriptionMode != SubscriptionMode.KAFKA_PUBSUB) {
+            ensureHttpPrefixes(urlMap);
+        }
         return urlMap;
     }
 
@@ -568,8 +570,6 @@ public class SubscriptionSetup implements Serializable {
     }
 
     public void setUrlMap(Map<RequestType, String> urlMap) {
-        ensureHttpPrefixes(urlMap);
-
         this.urlMap = urlMap;
     }
 

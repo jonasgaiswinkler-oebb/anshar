@@ -50,12 +50,29 @@ public abstract class KafkaConfig extends RouteBuilder {
     @Value("${anshar.kafka.compressionType:gzip}")
     private String compressionType;
 
+    protected KafkaConfig() {
+    }
+
+    protected KafkaConfig(String brokers, String securityProtocol, String saslMechanism, String saslUsername,
+                          String saslPassword, String clientId) {
+        this.brokers = brokers;
+        this.securityProtocol = securityProtocol;
+        this.saslMechanism = saslMechanism;
+        this.saslUsername = saslUsername;
+        this.saslPassword = saslPassword;
+        this.clientId = clientId;
+    }
+
     protected String createConsumerConfig(String topicName) {
+        return createConsumerConfig(topicName, clientId, "org.apache.kafka.common.serialization.StringDeserializer");
+    }
+
+    protected String createConsumerConfig(String topicName, String groupId, String valueDeserializer) {
         String config = topicName;
         config += "?brokers=" + brokers;
-        config += "&valueDeserializer=org.apache.kafka.common.serialization.StringDeserializer";
+        config += "&valueDeserializer=" + valueDeserializer;
         config += "&clientId=" + clientId;
-        config += "&groupId=" + clientId;
+        config += "&groupId=" + groupId;
         config += "&securityProtocol=" + securityProtocol;
         config += "&saslMechanism=" + saslMechanism;
         config += "&saslJaasConfig=" + getSaslJaasConfigString();

@@ -16,6 +16,7 @@
 package no.rutebanken.anshar.subscription;
 
 import no.rutebanken.anshar.integration.SpringBootBaseTest;
+import no.rutebanken.anshar.routes.kafka.KafkaPubSubRouteBuilder;
 import no.rutebanken.anshar.routes.siri.Siri20ToSiriRS14Subscription;
 import no.rutebanken.anshar.routes.siri.Siri20ToSiriRS20RequestResponse;
 import no.rutebanken.anshar.routes.siri.Siri20ToSiriRS20Subscription;
@@ -27,12 +28,15 @@ import no.rutebanken.anshar.subscription.helpers.RequestType;
 import org.apache.camel.builder.RouteBuilder;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.env.MockEnvironment;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -198,6 +202,46 @@ public class SubscriptionInitializerTest extends SpringBootBaseTest {
     }
 
     @Test
+    public void testKafkaPubsubCreatesRoutesForSupportedSiriTypes() {
+        ReflectionTestUtils.setField(initializer, "environment", new MockEnvironment());
+        for (SiriDataType type : List.of(
+                SiriDataType.ESTIMATED_TIMETABLE,
+                SiriDataType.VEHICLE_MONITORING,
+                SiriDataType.SITUATION_EXCHANGE
+        )) {
+            SubscriptionSetup setup = createKafkaPubsubSetup(type, "siri.topic");
+
+            assertTrue(initializer.isValid(setup));
+            assertEquals("siri.topic", setup.getUrlMap().get(RequestType.SUBSCRIBE));
+            List<RouteBuilder> routeBuilders = initializer.getRouteBuilders(setup);
+            assertTrue(routeBuilders.size() == 1);
+            assertTrue(routeBuilders.get(0) instanceof KafkaPubSubRouteBuilder);
+        }
+    }
+
+    @Test
+    public void testKafkaPubsubRequiresTopic() {
+        SubscriptionSetup setup = createKafkaPubsubSetup(SiriDataType.ESTIMATED_TIMETABLE, " ");
+
+        assertThrows(IllegalArgumentException.class, () -> initializer.isValid(setup));
+    }
+
+    @Test
+    public void testHttpPrefixIsStillAppliedToRegularSubscriptionUrls() {
+        SubscriptionSetup setup = createValidSubscriptionSetup();
+        setup.setUrlMap(new HashMap<>(Map.of(RequestType.GET_SITUATION_EXCHANGE, "localhost:1234/siri")));
+
+        assertEquals("http://localhost:1234/siri", setup.getUrlMap().get(RequestType.GET_SITUATION_EXCHANGE));
+    }
+
+    @Test
+    public void testKafkaPubsubRejectsFacilityMonitoring() {
+        SubscriptionSetup setup = createKafkaPubsubSetup(SiriDataType.FACILITY_MONITORING, "siri.fm");
+
+        assertThrows(IllegalArgumentException.class, () -> initializer.isValid(setup));
+    }
+
+    @Test
     public void testUnresolvedPlaceholderInCustomHeaderIsRejected() {
         SubscriptionSetup subscriptionSetup = createValidSubscriptionSetup();
         subscriptionSetup.setCustomHeaders(new HashMap<>(Map.of("X-Api-Key", "${FJORDLINE_API_KEY_TEST}")));
@@ -302,5 +346,13 @@ public class SubscriptionInitializerTest extends SpringBootBaseTest {
         subscriptionSetup.setServiceType(rest);
         subscriptionSetup.setVersion(version);
         return subscriptionSetup;
+    }
+
+    private SubscriptionSetup createKafkaPubsubSetup(SiriDataType type, String topic) {
+        SubscriptionSetup setup = createValidSubscriptionSetup();
+        setup.setSubscriptionMode(SubscriptionSetup.SubscriptionMode.KAFKA_PUBSUB);
+        setup.setSubscriptionType(type);
+        setup.setUrlMap(new HashMap<>(Map.of(RequestType.SUBSCRIBE, topic)));
+        return setup;
     }
 }

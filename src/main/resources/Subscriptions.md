@@ -23,7 +23,7 @@ Fields marked **required** must be set.
 | Property           | Values                                                                              | Description                                                                                                                                                                                                                                                                                   |
 |--------------------|-------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `subscriptionType` | `ESTIMATED_TIMETABLE`, `VEHICLE_MONITORING`, `SITUATION_EXCHANGE`, `FACILITY_MONITORING` | **Required.** SIRI data type.                                                                                                                                                                                                                                                                 |
-| `subscriptionMode` | `REQUEST_RESPONSE`, `SUBSCRIBE`, `FETCHED_DELIVERY`, `POLLING_FETCHED_DELIVERY`     | **Required.** <br>• `REQUEST_RESPONSE`: Anshar polls for all current data at a regular interval. <br>• `SUBSCRIBE`: The provider pushes changes to Anshar as they happen. Requires `anshar.inbound.url` to be reachable by the provider. <br>• `FETCHED_DELIVERY` / `POLLING_FETCHED_DELIVERY`: The provider notifies Anshar when data has been updated, and Anshar then sends a `ServiceRequest` to fetch it. |
+| `subscriptionMode` | `REQUEST_RESPONSE`, `SUBSCRIBE`, `FETCHED_DELIVERY`, `POLLING_FETCHED_DELIVERY`, `KAFKA_PUBSUB` | **Required.** <br>• `REQUEST_RESPONSE`: Anshar polls for all current data at a regular interval. <br>• `SUBSCRIBE`: The provider pushes changes to Anshar as they happen. Requires `anshar.inbound.url` to be reachable by the provider. <br>• `FETCHED_DELIVERY` / `POLLING_FETCHED_DELIVERY`: The provider notifies Anshar when data has been updated, and Anshar then sends a `ServiceRequest` to fetch it. <br>• `KAFKA_PUBSUB`: Anshar consumes SIRI Avro records from Kafka; see below. |
 | `serviceType`      | `REST`, `SOAP`                                                                      | **Required.** `SOAP` wraps requests in a SOAP envelope.                                                                                                                                                                                                                                       |
 | `version`          | `1.4`, `2.0`, `2.1`                                                                 | SIRI version the remote service implements. Defaults to `2.1`.                                                                                                                                                                                                                                 |
 
@@ -43,6 +43,34 @@ Fields marked **required** must be set.
 | `GET_SITUATION_EXCHANGE`  | SX `ServiceRequest`                         | `REQUEST_RESPONSE` with `SITUATION_EXCHANGE`            |
 
 URLs without a scheme are prefixed with `http://`. The legacy `https4://` scheme is rewritten to `https://`.
+
+## Kafka-fed subscriptions
+
+`KAFKA_PUBSUB` starts a Kafka consumer for that subscription. Set `urlMap.SUBSCRIBE` to the Kafka topic
+name (not a URL). ET, VM, and SX Avro records are converted to SIRI XML and passed through the normal
+incoming-data pipeline. Facility Monitoring is not supported because the Entur SIRI Avro model does not
+currently include an FM record.
+
+The Kafka group ID is configured once with `anshar.kafka.pubsub.group-id` (default `anshar`). Set
+`anshar.kafka.pubsub.startup-mode` (environment variable `ANSHAR_KAFKA_PUBSUB_STARTUPMODE`) to:
+
+| Mode | Behavior |
+|---|---|
+| `EARLIEST` (default) | Replay from the earliest retained offset on startup, regardless of committed offsets. Does not commit. |
+| `LATEST` | Start at the end on startup and consume new records only. Does not commit. |
+| `RESUME` | Use committed group offsets, or start at the earliest retained offset for partitions without a usable commit. Commit after the queue handoff succeeds, or after skipping a tombstone. |
+
+`RESUME` does not wait for downstream SIRI processing. A restart can redeliver a record if the handoff
+succeeded but its offset was not committed. Configure the broker with the existing `anshar.kafka.*`
+settings and configure `camel.component.kafka.schema-registry-u-r-l` plus optional Schema Registry
+credentials when the topic uses Confluent Avro.
+
+```yaml
+subscriptionMode: KAFKA_PUBSUB
+subscriptionType: ESTIMATED_TIMETABLE # or VEHICLE_MONITORING / SITUATION_EXCHANGE
+urlMap:
+  SUBSCRIBE: dev.siri.estimatedvehiclejourney
+```
 For `FETCHED_DELIVERY`, the `GET_*` URLs default to the `SUBSCRIBE` URL.
 
 ### Request details
